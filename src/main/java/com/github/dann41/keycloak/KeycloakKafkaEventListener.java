@@ -8,14 +8,18 @@ import org.keycloak.events.admin.AdminEvent;
 public class KeycloakKafkaEventListener implements EventListenerProvider {
 
     private final EventProducer eventProducer;
+    private final EventFilter eventFilter;
 
-    public KeycloakKafkaEventListener(EventProducer eventProducer) {
+    public KeycloakKafkaEventListener(EventProducer eventProducer, EventFilter eventFilter) {
         this.eventProducer = eventProducer;
+        this.eventFilter = eventFilter;
     }
 
     @Override
     public void onEvent(Event event) {
-        eventProducer.produce(event);
+        if (eventFilter.accepts(event)) {
+            eventProducer.produce(event);
+        }
     }
 
     @Override

@@ -19,11 +19,13 @@ public class KeycloakKafkaEventListenerProviderFactory implements EventListenerP
     private static final String VERSION = "1.0";
 
     private KafkaProperties properties;
+    private EventFilter eventFilter;
 
     @Override
     public void init(Config.Scope scope) {
         System.out.println("Scope " + scope.get("kafka.topic"));
         this.properties = new KafkaProperties(scope);
+        this.eventFilter = new EventFilter(scope);
     }
 
     @Override
@@ -33,7 +35,7 @@ public class KeycloakKafkaEventListenerProviderFactory implements EventListenerP
 
     @Override
     public EventListenerProvider create(KeycloakSession keycloakSession) {
-        return new KeycloakKafkaEventListener(new EventProducer(properties, new KafkaProducerFactory(properties)));
+        return new KeycloakKafkaEventListener(new EventProducer(properties, new KafkaProducerFactory(properties)), eventFilter);
     }
 
     @Override
@@ -53,6 +55,8 @@ public class KeycloakKafkaEventListenerProviderFactory implements EventListenerP
         ret.put("host", properties.getHost());
         ret.put("topic", properties.getEventTopic());
         ret.put("admin-topic", properties.getAdminEventTopic());
+        ret.put("allowed-events", eventFilter.getAllowedEvents());
+        ret.put("denied-events", eventFilter.getDeniedEvents());
         return ret;
     }
 
