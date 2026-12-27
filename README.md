@@ -41,5 +41,19 @@ kafkacat -b localhost:9094 -t sample-keycloak-admin-event -C -o beginning
 If you want to adjust plugin configurations, you can modify the SPI block in the standalone.xml file. spi.xml contains
 a sample configuration that you it's already in standalone.xml.
 
+### Filtering events
+
+By default every user event is published. Two optional properties, both comma separated lists of
+[event types](https://www.keycloak.org/docs-api/latest/javadocs/org/keycloak/events/EventType.html), reduce that:
+ - `allowedEvents`: publish only these events
+ - `deniedEvents`: never publish these events, even if they are in `allowedEvents`
+
+```
+<property name="allowedEvents" value="LOGIN,LOGOUT,REGISTER"/>
+<property name="deniedEvents" value="REFRESH_TOKEN"/>
+```
+
+Admin events are not filtered.
+
 You can check if keycloak is using the valid values by accessing [Server Info page](http://localhost:8080/auth/admin/master/console/#/server-info/providers)
 and looking for kafka-event-listener
